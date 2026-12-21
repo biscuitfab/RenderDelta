@@ -14,6 +14,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/theamodhshetty/RenderDelta/actions/workflows/poc.yml"><img alt="FFmpeg proof of concept CI" src="https://github.com/theamodhshetty/RenderDelta/actions/workflows/poc.yml/badge.svg"></a>
   <img alt="Status: early prototype" src="https://img.shields.io/badge/status-early%20prototype-0F766E">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-64748B"></a>
   <img alt="Local-first" src="https://img.shields.io/badge/local--first-no%20API%20keys-64748B">
@@ -106,7 +107,7 @@ RenderDelta is not another video editor, an AI video generator, or a replacement
 Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [architecture](docs/ARCHITECTURE.md). The most valuable early contributions are real programmatic video fixtures, deterministic dependency tests, accurate scene boundary/codec tests, and installation feedback.
 
 - [Report a bug](https://github.com/theamodhshetty/RenderDelta/issues/new/choose)
-- [Browse open issues](https://github.com/theamodhshetty/RenderDelta/issues)
+- [Browse open issues](https://github.com/theamodhshetty/RenderDelta/issues), including [good first issues](https://github.com/theamodhshetty/RenderDelta/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
 - [Security reporting](SECURITY.md)
 
 No private media or credentials needed.
