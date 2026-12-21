@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+.renderdelta/
+.scene-cache/
+.fresh-cache/
+__pycache__/
+*.pyc
+*.mp4
+*.mov
+*.framemd5
+.env
+.env.*
+!.env.example

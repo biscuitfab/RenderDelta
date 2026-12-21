@@ -1,0 +1,10 @@
+test_asset_invalidation (test_render.TestLocalRender.test_asset_invalidation) ... ok
+test_end_to_end (test_render.TestLocalRender.test_end_to_end) ... ok
+test_trusted_external_and_dependency_change (test_render.TestLocalRender.test_trusted_external_and_dependency_change) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 22.305s
+
+OK
+
+BENCHMARK {"cold": 3.366, "warm": 0.69, "one_scene_change": 1.233, "full_baseline": 2.707}

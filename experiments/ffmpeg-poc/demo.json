@@ -1,0 +1,8 @@
+{
+  "video": {"width": 640, "height": 360, "fps": 24},
+  "scenes": [
+    {"id": "intro", "frames": 72, "kind": "color", "color": "204870"},
+    {"id": "diagram", "frames": 72, "kind": "testsrc"},
+    {"id": "end", "frames": 72, "kind": "color", "color": "794019"}
+  ]
+}
