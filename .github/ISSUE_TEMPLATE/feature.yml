@@ -1,0 +1,25 @@
+name: Feature or adapter idea
+description: Propose a specific video-rendering workflow or contributor improvement
+title: "[Idea] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Workflow and actual problem
+      description: What video are you building, with which renderer, and what takes too much time?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Suggested approach
+      description: What should change? What can be reused? How will dependencies and timing be tracked safely?
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: How would we test it?
+      description: Include a reproducible fixture or acceptance criteria and what happens on unsupported input.
+    validations:
+      required: true

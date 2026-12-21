@@ -1,0 +1,44 @@
+name: FFmpeg proof of concept
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - "experiments/ffmpeg-poc/**"
+      - ".github/workflows/poc.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  poc:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - name: Check Python
+        run: python3 -c "import sys; assert sys.version_info >= (3,10), sys.version"
+      - name: Install FFmpeg (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+      - name: Install FFmpeg (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            brew install ffmpeg
+          fi
+      - name: Run integration tests
+        working-directory: experiments/ffmpeg-poc
+        run: |
+          ffmpeg -version
+          ffprobe -version
+          python3 -m unittest -v test_render

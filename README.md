@@ -1,80 +1,115 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg">
+    <img alt="RenderDelta: render only what changed. Illustrative timeline of one rebuilt scene and three reused scenes." src="assets/hero-light.svg" width="100%">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="#try-with-a-coding-agent"><strong>Try with your coding agent</strong></a> ·
+  <a href="#run-the-demo">Run the demo</a> ·
+  <a href="docs/ARCHITECTURE.md">Architecture</a> ·
+  <a href="CONTRIBUTING.md">Contribute</a>
+</p>
+
+<p align="center">
+  <img alt="Status: early prototype" src="https://img.shields.io/badge/status-early%20prototype-0F766E">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-64748B"></a>
+  <img alt="Local-first" src="https://img.shields.io/badge/local--first-no%20API%20keys-64748B">
+</p>
+
 # RenderDelta
 
-**Render only what changed.**
+The experimental incremental build system for programmatic video.
 
-RenderDelta is an experimental, local-first incremental build system for programmatic video. It is designed for people creating videos with coding agents and frameworks such as Remotion.
+Change one scene. Reuse the rest. RenderDelta is designed for people who create videos with Codex, Claude Code, or another coding agent. It doesn't need an AI model, account, API key, or hosted render service of its own.
 
-Instead of rendering a whole video every time you edit a scene, RenderDelta aims to reuse unchanged, validated segments, rebuild affected ones, and assemble the result. It also aims to hand your coding agent a small visual review packet of the changed scenes.
+> **Early development:** today, the runnable prototype uses Python and FFmpeg, with separate silent video scenes. The native Remotion adapter, audio, transitions, automatic dependency discovery and npm installer are not production-ready yet.
 
-No AI model, API key, hosted render service, account or subscription is required by the renderer itself.
+## Try with a coding agent
 
-> **Development status:** early proof of concept. The core FFmpeg experiment is working; native Remotion integration, automated dependency tracing, audio, transitions, package distribution and cross-platform validation are under development. This is not yet a production-ready video rendering tool.
-
-## Why
-
-Change one title. Don't render the scenes you didn't touch.
+Copy this single prompt into Codex, Claude Code, Cursor, or any coding agent with local filesystem and terminal access:
 
 ```text
-Before                      After
-[Intro][Map][Quote][Outro]  [Intro][Map*][Quote][Outro]
-         full render          hit  build  hit    hit
+Read https://github.com/theamodhshetty/RenderDelta and its experiments/ffmpeg-poc/README.md. Check the local prerequisites, then clone and run the isolated prototype and tests. Edit one scene, verify cache reuse and decoded-frame equality against a clean render, and show me the measured result. Do not modify my existing project or claim native Remotion support.
 ```
 
-The important part is *trust*. A scene with unknown or changed dependencies must be rebuilt rather than silently reuse stale frames. Faster does not matter if the output is wrong.
+The agent can inspect the source, check Python/FFmpeg, run the demo and explain the result. No separate RenderDelta account or service is involved. The exact install command for the future package will be documented only after release testing.
 
-## What works today
+## Run the demo
 
-The initial experiment uses local Python and FFmpeg to render independent, silent video scenes, hash their dependencies, reuse compatible encoded segments, verify their integrity and assemble a final video.
+Requires Python 3.10+, FFmpeg with libx264, and ffprobe on PATH.
 
-A nine-second synthetic fixture (three scenes, 640×360 at 24 fps) ran on Linux with Python 3.12 and FFmpeg 7.1.6:
+```bash
+git clone https://github.com/theamodhshetty/RenderDelta.git
+cd RenderDelta/experiments/ffmpeg-poc
 
-| Operation | Wall time |
-|---|---:|
-| Cold render | 3.366 s |
-| Unchanged rebuild | 0.690 s |
-| One changed scene | 1.233 s |
-| Clean render of the edited video | 2.707 s |
+python3 render.py demo.json --cache .scene-cache --output video.mp4
+python3 render.py demo.json --cache .scene-cache --output video.mp4
+```
 
-**One-scene edit: 2.20× faster** than the clean edited reference in that single observed run. All 216 decoded frames matched exactly. Three integration tests passed.
+The second build renders zero scenes. Edit the last scene's color in `demo.json`, rerun, then check the test suite:
 
-The benchmark is intentionally small and synthetic. It is evidence of the cache approach, not a claim about real Remotion projects or guaranteed speed. See the runnable [proof of concept and test log](experiments/ffmpeg-poc/README.md) and [architecture benchmark plan](docs/ARCHITECTURE.md#10-benchmark-and-failure-matrix).
+```bash
+python3 render.py demo.json --cache .scene-cache --output video.mp4
+python3 -m unittest -v test_render
+```
 
-## Where we are headed
+Read the [prototype instructions](experiments/ffmpeg-poc/README.md) for exact limitations, clean-baseline verification and troubleshooting.
 
-- A small TypeScript/npm-first integration for existing Remotion projects.
-- Cache invalidation from generated dependency manifests, scoped assets and safe rendering contracts.
-- Local, content-addressed scene artifacts with explicit cache-hit and rebuild reasons.
-- Changed-scene contact sheets and timecodes that a human or coding agent can inspect.
-- Separate audio and transition handling, clean-vs-incremental verification.
-- Native optimization only where profiling proves it is worthwhile.
+## Evidence, not just a speed claim
 
-RenderDelta is not a new editing app, an AI video generator or a replacement for existing renderers. We're building the incremental build and review layer.
+One observed 9-second synthetic run (three scenes, 640×360, 24 fps) on Linux, Python 3.12 and FFmpeg 7.1.6:
 
-## Architecture
+| Build | Time | Scenes rendered |
+|:---|---:|---:|
+| Cold | 3.366 s | 3 / 3 |
+| No change | 0.690 s | 0 / 3 |
+| One changed scene | 1.233 s | 1 / 3 |
+| Clean render of the edited video | 2.707 s | 3 / 3 |
 
-[Read the design and review gates →](docs/ARCHITECTURE.md)
+**2.20× faster** for one changed scene compared with the same edited project rendered cleanly. **All 216 decoded frames matched exactly.** Three integration tests passed. A second run measured 2.04× on the same synthetic edit; see the [two-run benchmark](docs/PROTOTYPE-BENCHMARK.md).
+
+This is one small synthetic measurement, not a forecast for arbitrary projects or a real Remotion benchmark. Reproduce it using the [published test source](experiments/ffmpeg-poc/test_render.py) and [test log](experiments/ffmpeg-poc/tests.log).
+
+## Why incremental video builds?
+
+Programmatic video can be expensive to render: change a few words, and an entire timeline may render again. RenderDelta aims to turn each trusted, isolated scene into a reusable build artifact.
 
 ```text
-Project → plan → cache hits + dirty scenes → validate → assemble → review
+  Project  →  Dependency plan  →  Cached / dirty scenes
+                                  ↓
+                      Renderer + media validation
+                                  ↓
+                         Assemble + review
 ```
 
-The first supported adapter will be a narrow, reproducible Remotion scene workflow. Projects with uncertain dependencies or unsupported effects must fall back to safe rebuilding. Finite sampled probes are evidence, not a guarantee of determinism.
+The other half of the problem is trust. An unproven dependency should trigger a rebuild, not silently display stale pixels. We want to make cache invalidation explainable and let an agent inspect precisely the scenes it changed.
 
-## Project status
+## What works vs what's next
 
-- [x] Local synthetic cache/assembly proof of concept
-- [x] Architecture, correctness and benchmark acceptance criteria
-- [ ] Real Remotion adapter and comparative benchmark
-- [ ] Dependency scope enforcement, cache trust audits, changed-scene previews
-- [ ] Audio and transition correctness
-- [ ] Tested install, agent skill and cross-platform build
-- [ ] First tagged public release
+| Working prototype | In development |
+|---|---|
+| Independent silent scenes | Native Remotion adapter |
+| Content-addressed dependency cache | Enforced/discovered dependency scope |
+| Compatible H.264 segment assembly | Separate audio and validated transitions |
+| Clean-vs-incremental decoded-frame tests | Changed-scene visual feedback |
+| Local CLI and runnable fixtures | Pinned npm installation and multi-platform validation |
 
-The project is intentionally starting small. Exact install instructions will be added when an actual release exists.
+[Read the architecture and benchmark gates →](docs/ARCHITECTURE.md)
 
-## Contributing
+RenderDelta is not another video editor, an AI video generator, or a replacement for existing renderers. It aims to be the incremental build and review layer.
 
-If you build videos programmatically, we would value reproducible reports about slow revisions, unexpected cache invalidation and existing render workflows. The architecture includes the scope and acceptance criteria. Please avoid including private media or credentials in issues.
+## Contribute
+
+Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [architecture](docs/ARCHITECTURE.md). The most valuable early contributions are real programmatic video fixtures, deterministic dependency tests, accurate scene boundary/codec tests, and installation feedback.
+
+- [Report a bug](https://github.com/theamodhshetty/RenderDelta/issues/new/choose)
+- [Browse open issues](https://github.com/theamodhshetty/RenderDelta/issues)
+- [Security reporting](SECURITY.md)
+
+No private media or credentials needed.
 
 ## License
 
